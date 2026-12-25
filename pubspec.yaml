@@ -1,7 +1,7 @@
 name: asan_bill_viewer
 description: View Pakistani utility bills from official sources only. Everything stays on your phone.
 publish_to: "none"
-version: 1.0.0+1
+version: 1.1.0+2
 
 environment:
   sdk: ">=3.4.0 <4.0.0"
@@ -17,6 +17,11 @@ dependencies:
 
   # Bill viewer
   webview_flutter: ^4.9.0
+
+  # Direct bill fetch (PITC DISCOs): parse official form + bill HTML,
+  # generate the slip PDF for the Vault.
+  html: ^0.15.4
+  pdf: ^3.11.1
 
   # Scan (on-device OCR + camera + gallery)
   google_mlkit_text_recognition: ^0.13.1

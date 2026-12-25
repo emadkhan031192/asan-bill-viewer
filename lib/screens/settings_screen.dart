@@ -93,7 +93,7 @@ class SettingsScreen extends ConsumerWidget {
                         horizontal: 16, vertical: 12),
                     child: Row(
                       children: [
-                        Icon(Icons.verified,
+                        Icon(Icons.language,
                             size: 18, color: colors.brand),
                         const SizedBox(width: 10),
                         Expanded(
@@ -133,6 +133,35 @@ class SettingsScreen extends ConsumerWidget {
                 ),
                 const SizedBox(height: 8),
                 Text(strings.privacyBody,
+                    style: theme.textTheme.bodyMedium),
+              ],
+            ),
+          ),
+          const SizedBox(height: 16),
+          Container(
+            padding: const EdgeInsets.all(16),
+            decoration: BoxDecoration(
+              color: colors.surface,
+              borderRadius: BorderRadius.circular(16),
+              border: Border.all(color: colors.line),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    Icon(Icons.info_outline,
+                        size: 18, color: colors.brand),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Text(strings.disclaimerTitle,
+                          style: theme.textTheme.titleSmall!
+                              .copyWith(color: colors.brand)),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 8),
+                Text(strings.disclaimerBody,
                     style: theme.textTheme.bodyMedium),
               ],
             ),

@@ -7,6 +7,8 @@ import '../core/theme/app_theme.dart';
 import '../state/app_state.dart';
 import '../widgets/provider_tile.dart';
 import '../widgets/slip_card.dart';
+import 'direct_bill_screen.dart';
+import 'direct_bill_screen.dart';
 import 'lookup_screen.dart';
 import 'scan_screen.dart';
 import 'viewer_screen.dart';
@@ -111,10 +113,15 @@ class HomeScreen extends ConsumerWidget {
                       provider: provider,
                       onTap: () => Navigator.of(context).push(
                         MaterialPageRoute(
-                          builder: (_) => ViewerScreen(
-                            provider: provider,
-                            reference: bill.reference,
-                          ),
+                          builder: (_) => provider.directFetch
+                              ? DirectBillScreen(
+                                  provider: provider,
+                                  reference: bill.reference,
+                                )
+                              : ViewerScreen(
+                                  provider: provider,
+                                  reference: bill.reference,
+                                ),
                         ),
                       ),
                       onTogglePaid: () => ref

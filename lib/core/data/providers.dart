@@ -19,6 +19,7 @@ class BillProvider {
     required this.maxLength,
     required this.hintEn,
     required this.hintUr,
+    this.directFetch = false,
   });
 
   /// Stable id, e.g. 'lesco'.
@@ -50,6 +51,12 @@ class BillProvider {
   final String hintEn;
   final String hintUr;
 
+  /// True when the app fetches the bill itself from the official site
+  /// (PITC DISCOs): the user types the site's CAPTCHA code in-app and the
+  /// bill is shown as a native slip. False providers open the official
+  /// page in the in-app viewer instead.
+  final bool directFetch;
+
   bool get isFixedLength => minLength == maxLength;
 }
 
@@ -65,6 +72,7 @@ const List<BillProvider> kProviders = [
     kind: UtilityKind.electricity,
     url: 'https://bill.pitc.com.pk/lescobill',
     allowedDomains: ['bill.pitc.com.pk', 'pitc.com.pk'],
+    directFetch: true,
     minLength: 14,
     maxLength: 14,
     hintEn: '14-digit reference number from any old bill',
@@ -78,6 +86,7 @@ const List<BillProvider> kProviders = [
     kind: UtilityKind.electricity,
     url: 'https://bill.pitc.com.pk/gepcobill',
     allowedDomains: ['bill.pitc.com.pk', 'pitc.com.pk'],
+    directFetch: true,
     minLength: 14,
     maxLength: 14,
     hintEn: '14-digit reference number from any old bill',
@@ -91,6 +100,7 @@ const List<BillProvider> kProviders = [
     kind: UtilityKind.electricity,
     url: 'https://bill.pitc.com.pk/fescobill',
     allowedDomains: ['bill.pitc.com.pk', 'pitc.com.pk'],
+    directFetch: true,
     minLength: 14,
     maxLength: 14,
     hintEn: '14-digit reference number from any old bill',
@@ -104,6 +114,7 @@ const List<BillProvider> kProviders = [
     kind: UtilityKind.electricity,
     url: 'https://bill.pitc.com.pk/iescobill',
     allowedDomains: ['bill.pitc.com.pk', 'pitc.com.pk'],
+    directFetch: true,
     minLength: 14,
     maxLength: 14,
     hintEn: '14-digit reference number from any old bill',
@@ -117,6 +128,7 @@ const List<BillProvider> kProviders = [
     kind: UtilityKind.electricity,
     url: 'https://bill.pitc.com.pk/mepcobill',
     allowedDomains: ['bill.pitc.com.pk', 'pitc.com.pk'],
+    directFetch: true,
     minLength: 14,
     maxLength: 14,
     hintEn: '14-digit reference number from any old bill',
@@ -130,6 +142,7 @@ const List<BillProvider> kProviders = [
     kind: UtilityKind.electricity,
     url: 'https://bill.pitc.com.pk/pescobill',
     allowedDomains: ['bill.pitc.com.pk', 'pitc.com.pk'],
+    directFetch: true,
     minLength: 14,
     maxLength: 14,
     hintEn: '14-digit reference number from any old bill',
@@ -143,6 +156,7 @@ const List<BillProvider> kProviders = [
     kind: UtilityKind.electricity,
     url: 'https://bill.pitc.com.pk/hescobill',
     allowedDomains: ['bill.pitc.com.pk', 'pitc.com.pk'],
+    directFetch: true,
     minLength: 14,
     maxLength: 14,
     hintEn: '14-digit reference number from any old bill',
@@ -156,6 +170,7 @@ const List<BillProvider> kProviders = [
     kind: UtilityKind.electricity,
     url: 'https://bill.pitc.com.pk/sepcobill',
     allowedDomains: ['bill.pitc.com.pk', 'pitc.com.pk'],
+    directFetch: true,
     minLength: 14,
     maxLength: 14,
     hintEn: '14-digit reference number from any old bill',
@@ -169,6 +184,7 @@ const List<BillProvider> kProviders = [
     kind: UtilityKind.electricity,
     url: 'https://bill.pitc.com.pk/qescobill',
     allowedDomains: ['bill.pitc.com.pk', 'pitc.com.pk'],
+    directFetch: true,
     minLength: 14,
     maxLength: 14,
     hintEn: '14-digit reference number from any old bill',
@@ -182,6 +198,22 @@ const List<BillProvider> kProviders = [
     kind: UtilityKind.electricity,
     url: 'https://bill.pitc.com.pk/tescobill',
     allowedDomains: ['bill.pitc.com.pk', 'pitc.com.pk'],
+    directFetch: true,
+    minLength: 14,
+    maxLength: 14,
+    hintEn: '14-digit reference number from any old bill',
+    hintUr: 'کسی پرانے بل سے 14 ہندسوں کا ریفرنس نمبر',
+  ),
+
+  BillProvider(
+    id: 'hazeco',
+    code: 'HAZECO',
+    nameEn: 'Hazara Electric Supply Company',
+    nameUr: 'ہزارہ الیکٹرک',
+    kind: UtilityKind.electricity,
+    url: 'https://bill.pitc.com.pk/hazecobill',
+    allowedDomains: ['bill.pitc.com.pk', 'pitc.com.pk'],
+    directFetch: true,
     minLength: 14,
     maxLength: 14,
     hintEn: '14-digit reference number from any old bill',
@@ -197,8 +229,8 @@ const List<BillProvider> kProviders = [
     nameEn: 'K-Electric',
     nameUr: 'کے الیکٹرک',
     kind: UtilityKind.electricity,
-    url: 'https://bill.ke.com.pk',
-    allowedDomains: ['bill.ke.com.pk', 'ke.com.pk'],
+    url: 'https://www.ke.com.pk/bills-e-payments',
+    allowedDomains: ['www.ke.com.pk', 'ke.com.pk'],
     minLength: 13,
     maxLength: 13,
     hintEn: '13-digit account number from your KE bill',
@@ -214,8 +246,8 @@ const List<BillProvider> kProviders = [
     nameEn: 'Sui Northern Gas Pipelines Limited',
     nameUr: 'سوئی ناردرن گیس',
     kind: UtilityKind.gas,
-    url: 'https://bill.sngpl.com.pk',
-    allowedDomains: ['bill.sngpl.com.pk', 'sngpl.com.pk'],
+    url: 'https://www.sngpl.com.pk',
+    allowedDomains: ['www.sngpl.com.pk', 'sngpl.com.pk'],
     minLength: 8,
     maxLength: 12,
     hintEn: 'Consumer number from your gas bill (usually 11 digits)',

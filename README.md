@@ -1,13 +1,20 @@
 # Asan Bill Viewer — آسان بل ویور
 
 One app to view Pakistani utility bills **from official sources only**.
-Bills open inside the app, but only on the official utility website.
-No scraping, no backend, no accounts, no analytics. Everything stays on the phone.
+For PITC electricity companies the app fetches the bill directly from the
+official site: it shows the site's CAPTCHA image in-app, the user types the
+code (never solved automatically), and the bill appears as a native slip.
+Other providers open their official page in the in-app viewer. No backend,
+no accounts, no analytics. Everything stays on the phone.
+
+Asan Bill Viewer is an independent, unofficial app — not affiliated with the
+Government of Pakistan, PITC, or any utility company.
 
 ## Features
 
-- **14 providers, one data file** — 10 PITC electricity companies (LESCO, GEPCO,
-  FESCO, IESCO, MEPCO, PESCO, HESCO, SEPCO, QESCO, TESCO), K-Electric, SNGPL,
+- **16 providers, one data file** — 11 PITC electricity companies (LESCO, GEPCO,
+  FESCO, IESCO, MEPCO, PESCO, HESCO, SEPCO, QESCO, TESCO, HAZECO) with direct
+  bill fetch, K-Electric, SNGPL,
   SSGC, PTCL and WASA Lahore. Adding a provider is a single entry in
   `lib/core/data/providers.dart`.
 - **Bill Viewer** — the official bill page in an in-app WebView (JavaScript on)

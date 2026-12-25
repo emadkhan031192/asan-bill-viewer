@@ -153,6 +153,39 @@ class Strings {
   String get demoLoaded => _t('demoLoaded');
   String get demoNote => _t('demoNote');
 
+
+  // ------------------------------------------------------------------
+  // Direct fetch (PITC DISCOs) + disclaimer
+  // ------------------------------------------------------------------
+  String get fetchBill => _t('fetchBill');
+  String get captchaTitle => _t('captchaTitle');
+  String get captchaHint => _t('captchaHint');
+  String get captchaLabel => _t('captchaLabel');
+  String get refreshCode => _t('refreshCode');
+  String get getBill => _t('getBill');
+  String get loadingCode => _t('loadingCode');
+  String get fetchingBill => _t('fetchingBill');
+  String get urLabel => _t('urLabel');
+  String get openOfficialSite => _t('openOfficialSite');
+  String get wrongCaptcha => _t('wrongCaptcha');
+  String get billNotFound => _t('billNotFound');
+  String get invalidReference => _t('invalidReference');
+  String get fetchFailed => _t('fetchFailed');
+  String get disclaimerTitle => _t('disclaimerTitle');
+  String get disclaimerBody => _t('disclaimerBody');
+  String get billSourceNote => _t('billSourceNote');
+  String get amountWithin => _t('amountWithin');
+  String get amountAfter => _t('amountAfter');
+  String get billingMonth => _t('billingMonth');
+  String get issueDate => _t('issueDate');
+  String get unitsConsumed => _t('unitsConsumed');
+  String get customerId => _t('customerId');
+  String get arrears => _t('arrears');
+  String get currentBill => _t('currentBill');
+  String get meterNo => _t('meterNo');
+  String get tariff => _t('tariff');
+  String get consumerName => _t('consumerName');
+
   // ------------------------------------------------------------------
   // Months (for Vault grouping)
   // ------------------------------------------------------------------
@@ -188,8 +221,8 @@ class Strings {
       'scanPrinted': 'Scan from a printed bill',
       'referenceLabel': 'Reference number',
       'lookupFootnote':
-          'The official page opens next. Your number stays pinned at the bottom so you can copy it in. Links outside the official domain are blocked.',
-      'officialSource': 'Official source',
+          'For electricity companies the app fetches the bill directly — you only type the code shown by the official site. Other bills open on the official page.',
+      'officialSource': 'Bill source',
       'blockedLink': 'Blocked a link outside the official site',
       'copy': 'Copy',
       'copied': 'Copied',
@@ -269,6 +302,34 @@ class Strings {
       'loadDemo': 'Load demo bills',
       'demoLoaded': 'Demo bills loaded',
       'demoNote': 'Debug only — never shown in release builds.',
+      'fetchBill': 'Fetch bill',
+      'captchaTitle': 'Type the code from the image',
+      'captchaHint': 'This code comes from the official bill website. Type it exactly as shown, then tap Get bill.',
+      'captchaLabel': 'Code from image',
+      'refreshCode': 'New code',
+      'getBill': 'Get bill',
+      'loadingCode': 'Loading code from the official site…',
+      'fetchingBill': 'Fetching your bill…',
+      'urLabel': 'Letter after reference number (U / R)',
+      'openOfficialSite': 'Open official site instead',
+      'wrongCaptcha': 'That code was not accepted. Type the new code and try again.',
+      'billNotFound': 'No bill found for this number. Check the digits and the U / R letter.',
+      'invalidReference': 'The official site rejected this reference number. Check the digits and try again.',
+      'fetchFailed': 'Could not fetch the bill. Check your internet and try again, or open the official site.',
+      'disclaimerTitle': 'Independent app — not official',
+      'disclaimerBody': 'Asan Bill Viewer is an independent, unofficial app. It is not affiliated with, endorsed by, or connected to the Government of Pakistan, PITC, any electricity or gas company, PTCL, WASA, or any other utility. Bill data is fetched from the utility\'s own official website at your request.',
+      'billSourceNote': 'Fetched from the official website',
+      'amountWithin': 'Payable within due date',
+      'amountAfter': 'Payable after due date',
+      'billingMonth': 'Billing month',
+      'issueDate': 'Issue date',
+      'unitsConsumed': 'Units consumed',
+      'customerId': 'Customer ID',
+      'arrears': 'Arrears',
+      'currentBill': 'Current bill',
+      'meterNo': 'Meter No',
+      'tariff': 'Tariff',
+      'consumerName': 'Name',
       'month1': 'January',
       'month2': 'February',
       'month3': 'March',
@@ -309,7 +370,7 @@ class Strings {
       'referenceLabel': 'ریفرنس نمبر',
       'lookupFootnote':
           'آگے سرکاری صفحہ کھلے گا۔ آپ کا نمبر نیچے لگا رہے گا تاکہ آپ اسے کاپی کر سکیں۔ سرکاری ڈومین سے باہر کے لنکس بلاک ہیں۔',
-      'officialSource': 'سرکاری ذریعہ',
+      'officialSource': 'بل کا ذریعہ',
       'blockedLink': 'سرکاری سائٹ سے باہر کا لنک بلاک کر دیا گیا',
       'copy': 'کاپی کریں',
       'copied': 'کاپی ہو گیا',
@@ -390,6 +451,34 @@ class Strings {
       'loadDemo': 'ڈیمو بل لوڈ کریں',
       'demoLoaded': 'ڈیمو بل لوڈ ہو گئے',
       'demoNote': 'صرف ڈیبگ کے لیے — ریلیز میں کبھی نظر نہیں آئیں گے۔',
+      'fetchBill': 'بل حاصل کریں',
+      'captchaTitle': 'تصویر میں دکھایا گیا کوڈ لکھیں',
+      'captchaHint': 'یہ کوڈ سرکاری بل ویب سائٹ سے آتا ہے۔ جیسا دکھائی دے ویسا ہی لکھیں، پھر ”بل حاصل کریں“ دبائیں۔',
+      'captchaLabel': 'تصویر کا کوڈ',
+      'refreshCode': 'نیا کوڈ',
+      'getBill': 'بل حاصل کریں',
+      'loadingCode': 'سرکاری سائٹ سے کوڈ لوڈ ہو رہا ہے…',
+      'fetchingBill': 'آپ کا بل حاصل کیا جا رہا ہے…',
+      'urLabel': 'ریفرنس نمبر کے بعد والا حرف (U / R)',
+      'openOfficialSite': 'اس کے بجائے سرکاری سائٹ کھولیں',
+      'wrongCaptcha': 'یہ کوڈ قبول نہیں ہوا۔ نیا کوڈ لکھ کر دوبارہ کوشش کریں۔',
+      'billNotFound': 'اس نمبر پر کوئی بل نہیں ملا۔ ہندسے اور U / R حرف چیک کریں۔',
+      'invalidReference': 'سرکاری سائٹ نے یہ ریفرنس نمبر قبول نہیں کیا۔ ہندسے چیک کر کے دوبارہ کوشش کریں۔',
+      'fetchFailed': 'بل حاصل نہیں ہو سکا۔ انٹرنیٹ چیک کر کے دوبارہ کوشش کریں، یا سرکاری سائٹ کھولیں۔',
+      'disclaimerTitle': 'آزاد ایپ — سرکاری نہیں',
+      'disclaimerBody': 'آسان بل ویور ایک آزاد، غیر سرکاری ایپ ہے۔ اس کا حکومتِ پاکستان، PITC، کسی بجلی یا گیس کمپنی، PTCL، WASA یا کسی اور یوٹیلیٹی سے کوئی تعلق یا منظوری نہیں۔ بل کا ڈیٹا آپ کی درخواست پر یوٹیلیٹی کی اپنی سرکاری ویب سائٹ سے حاصل کیا جاتا ہے۔',
+      'billSourceNote': 'سرکاری ویب سائٹ سے حاصل کیا گیا',
+      'amountWithin': 'آخری تاریخ تک قابلِ ادائیگی',
+      'amountAfter': 'آخری تاریخ کے بعد قابلِ ادائیگی',
+      'billingMonth': 'بل کا مہینہ',
+      'issueDate': 'جاری ہونے کی تاریخ',
+      'unitsConsumed': 'استعمال شدہ یونٹس',
+      'customerId': 'کسٹمر آئی ڈی',
+      'arrears': 'بقایا جات',
+      'currentBill': 'موجودہ بل',
+      'meterNo': 'میٹر نمبر',
+      'tariff': 'ٹیرف',
+      'consumerName': 'نام',
       'month1': 'جنوری',
       'month2': 'فروری',
       'month3': 'مارچ',

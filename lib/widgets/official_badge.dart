@@ -3,7 +3,8 @@ import 'package:flutter/material.dart';
 import '../core/l10n/strings.dart';
 import '../core/theme/app_theme.dart';
 
-/// The green OFFICIAL-SOURCE BADGE: verified icon + domain in Sora.
+/// Source badge: globe icon + the official domain the bill comes
+/// from. Deliberately neutral wording (no verified/official claim).
 class OfficialBadge extends StatelessWidget {
   const OfficialBadge({super.key, required this.domain, this.compact = false});
 
@@ -29,7 +30,7 @@ class OfficialBadge extends StatelessWidget {
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(Icons.verified, color: colors.brand, size: compact ? 14 : 16),
+            Icon(Icons.language, color: colors.brand, size: compact ? 14 : 16),
             const SizedBox(width: 6),
             Flexible(
               child: Text(

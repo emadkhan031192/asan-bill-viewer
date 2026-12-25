@@ -8,6 +8,7 @@ import '../core/theme/app_theme.dart';
 import '../services/validators.dart';
 import '../widgets/official_badge.dart';
 import '../widgets/slip_card.dart' show kindIcon;
+import 'direct_bill_screen.dart';
 import 'scan_screen.dart';
 import 'viewer_screen.dart';
 
@@ -86,10 +87,15 @@ class _LookupScreenState extends ConsumerState<LookupScreen> {
   void _viewBill() {
     Navigator.of(context).push(
       MaterialPageRoute(
-        builder: (_) => ViewerScreen(
-          provider: widget.provider,
-          reference: _digits,
-        ),
+        builder: (_) => widget.provider.directFetch
+            ? DirectBillScreen(
+                provider: widget.provider,
+                reference: _digits,
+              )
+            : ViewerScreen(
+                provider: widget.provider,
+                reference: _digits,
+              ),
       ),
     );
   }
@@ -198,7 +204,7 @@ class _LookupScreenState extends ConsumerState<LookupScreen> {
             // Primary + secondary actions.
             FilledButton(
               onPressed: valid ? _viewBill : null,
-              child: Text(strings.viewBill),
+              child: Text(p.directFetch ? strings.fetchBill : strings.viewBill),
             ),
             const SizedBox(height: 12),
             OutlinedButton.icon(
@@ -207,6 +213,12 @@ class _LookupScreenState extends ConsumerState<LookupScreen> {
               label: Text(strings.scanPrinted),
             ),
             const SizedBox(height: 20),
+            Text(
+              strings.disclaimerBody,
+              style:
+                  theme.textTheme.bodySmall!.copyWith(color: colors.muted),
+            ),
+            const SizedBox(height: 8),
             Text(
               strings.lookupFootnote,
               style:
