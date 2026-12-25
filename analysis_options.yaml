@@ -1,4 +1,8 @@
 analyzer:
+  errors:
+    # Flutter 3.47+ deprecates package:flutter/material.dart itself;
+    # the app intentionally stays on it until the replacement is stable.
+    deprecated_member_use: ignore
   exclude:
     - build/**
     - android/**
