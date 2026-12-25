@@ -171,6 +171,10 @@ class Strings {
   String get billNotFound => _t('billNotFound');
   String get invalidReference => _t('invalidReference');
   String get fetchFailed => _t('fetchFailed');
+  String get stageFormLoad => _t('stageFormLoad');
+  String get stageCaptchaLoad => _t('stageCaptchaLoad');
+  String get stageSubmit => _t('stageSubmit');
+  String get stageParse => _t('stageParse');
   String get disclaimerTitle => _t('disclaimerTitle');
   String get disclaimerBody => _t('disclaimerBody');
   String get billSourceNote => _t('billSourceNote');
@@ -316,6 +320,10 @@ class Strings {
       'billNotFound': 'No bill found for this number. Check the digits and the U / R letter.',
       'invalidReference': 'The official site rejected this reference number. Check the digits and try again.',
       'fetchFailed': 'Could not fetch the bill. Check your internet and try again, or open the official site.',
+      'stageFormLoad': 'Step: loading the official form',
+      'stageCaptchaLoad': 'Step: loading the code image',
+      'stageSubmit': 'Step: sending the search to the official site',
+      'stageParse': 'Step: reading the official page',
       'disclaimerTitle': 'Independent app — not official',
       'disclaimerBody': 'Asan Bill Viewer is an independent, unofficial app. It is not affiliated with, endorsed by, or connected to the Government of Pakistan, PITC, any electricity or gas company, PTCL, WASA, or any other utility. Bill data is fetched from the utility\'s own official website at your request.',
       'billSourceNote': 'Fetched from the official website',
@@ -465,6 +473,10 @@ class Strings {
       'billNotFound': 'اس نمبر پر کوئی بل نہیں ملا۔ ہندسے اور U / R حرف چیک کریں۔',
       'invalidReference': 'سرکاری سائٹ نے یہ ریفرنس نمبر قبول نہیں کیا۔ ہندسے چیک کر کے دوبارہ کوشش کریں۔',
       'fetchFailed': 'بل حاصل نہیں ہو سکا۔ انٹرنیٹ چیک کر کے دوبارہ کوشش کریں، یا سرکاری سائٹ کھولیں۔',
+      'stageFormLoad': 'مرحلہ: سرکاری فارم لوڈ کرنا',
+      'stageCaptchaLoad': 'مرحلہ: کوڈ والی تصویر لوڈ کرنا',
+      'stageSubmit': 'مرحلہ: سرکاری سائٹ کو تلاش بھیجنا',
+      'stageParse': 'مرحلہ: سرکاری صفحہ پڑھنا',
       'disclaimerTitle': 'آزاد ایپ — سرکاری نہیں',
       'disclaimerBody': 'آسان بل ویور ایک آزاد، غیر سرکاری ایپ ہے۔ اس کا حکومتِ پاکستان، PITC، کسی بجلی یا گیس کمپنی، PTCL، WASA یا کسی اور یوٹیلیٹی سے کوئی تعلق یا منظوری نہیں۔ بل کا ڈیٹا آپ کی درخواست پر یوٹیلیٹی کی اپنی سرکاری ویب سائٹ سے حاصل کیا جاتا ہے۔',
       'billSourceNote': 'سرکاری ویب سائٹ سے حاصل کیا گیا',

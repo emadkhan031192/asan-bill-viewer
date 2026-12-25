@@ -2,8 +2,56 @@ import 'package:asan_bill_viewer/core/data/providers.dart';
 import 'package:asan_bill_viewer/services/pitc_bill_service.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-// Synthetic fixtures modelled on the public PITC form/bill layout.
-// No real bill was fetched for these tests.
+// Fixtures: _realFormHtml/_realErrorHtml reproduce the REAL PITC form
+// structure inspected live on 2026-12-25 (field names/values; token
+// values replaced with dummies). _billHtml is synthetic — no real bill
+// was fetched for these tests.
+const _realFormHtml = '''
+<html><body>
+<form method="post" action="./pescobill" id="SubmitForm"
+      onsubmit="javascript:return WebForm_OnSubmit();">
+  <input type="hidden" name="__LASTFOCUS" id="__LASTFOCUS" value="" />
+  <input type="hidden" name="__EVENTTARGET" id="__EVENTTARGET" value="" />
+  <input type="hidden" name="__EVENTARGUMENT" id="__EVENTARGUMENT" value="" />
+  <input type="hidden" name="__VIEWSTATE" id="__VIEWSTATE" value="DUMMYVIEWSTATE" />
+  <input type="hidden" name="__VIEWSTATEGENERATOR" id="__VIEWSTATEGENERATOR" value="2CDA38AB" />
+  <input type="hidden" name="__EVENTVALIDATION" id="__EVENTVALIDATION" value="DUMMYEVENTVALIDATION" />
+  <input type="radio" name="rbSearchByList" id="rbSearchByList_0" value="refno" checked="checked" />
+  <input type="radio" name="rbSearchByList" id="rbSearchByList_1" value="appno"
+         onclick="javascript:setTimeout('__doPostBack(\\'rbSearchByList\$1\\',\\'\\')', 0)" />
+  <input type="text" name="searchTextBox" id="searchTextBox" maxlength="14"
+         placeholder="Enter 14-digit valid reference no" />
+  <select name="ruCodeTextBox" id="ruCodeTextBox">
+    <option value="">U</option>
+    <option value="R">R</option>
+  </select>
+  <input type="hidden" name="__RequestVerificationToken" value="DUMMYTOKEN" />
+  <span id="RegularExpressionValidator2" style="color:Red;display:none;">Given Ref/App No is invalid</span>
+  <img src="/CaptchaImageHandler.ashx?t=0123456789abcdef0123456789abcdef" id="captchaImage" alt="CAPTCHA Image" />
+  <button type="button" id="refreshCaptcha"></button>
+  <input type="text" name="captchaInput" id="captchaInput" maxlength="4"
+         placeholder="Enter CAPTCHA code" />
+  <span id="captchaValidator" style="color:Red;display:none;">CAPTCHA is required</span>
+  <input type="submit" name="btnSearch" id="btnSearch" value="Search" />
+</form>
+</body></html>
+''';
+
+// Real rejected-search response shape (wrong captcha, observed live
+// 2026-12-25): same form, message in div#ua.color-red.
+const _realErrorHtml = '''
+<html><body>
+<form method="post" action="./pescobill" id="SubmitForm">
+  <span id="RegularExpressionValidator2" class="mb-3" style="color:Red;display:none;">Given Ref/App No is invalid</span>
+  <div id="ua" class="mb-3 color-red">Invalid CAPTCHA code. Please try again.</div>
+  <input type="text" name="searchTextBox" id="searchTextBox" maxlength="14" />
+  <img src="/CaptchaImageHandler.ashx?t=fedcba9876543210fedcba9876543210" id="captchaImage" alt="CAPTCHA Image" />
+  <input type="text" name="captchaInput" id="captchaInput" maxlength="4" />
+  <span id="captchaValidator" style="color:Red;display:none;">CAPTCHA is required</span>
+  <input type="submit" name="btnSearch" id="btnSearch" value="Search" />
+</form>
+</body></html>
+''';
 const _formHtml = '''
 <html><body>
 <form method="post" action="./pescobill" id="form1">
@@ -61,6 +109,30 @@ void main() {
       expect(form.fields['btnSearch'], 'Search');
       expect(form.urField, 'ddlUR');
       expect(form.fields['ddlUR'], 'U');
+    });
+
+    test('real PITC form: exact fields, U posts empty, R posts R', () {
+      final form = parsePitcForm(
+          _realFormHtml, Uri.parse('https://bill.pitc.com.pk/pescobill'));
+      expect(form.action.toString(), 'https://bill.pitc.com.pk/pescobill');
+      expect(form.referenceField, 'searchTextBox');
+      expect(form.captchaField, 'captchaInput');
+      expect(form.captchaUrl.path, '/CaptchaImageHandler.ashx');
+      expect(form.fields['__VIEWSTATE'], 'DUMMYVIEWSTATE');
+      expect(form.fields['__EVENTVALIDATION'], 'DUMMYEVENTVALIDATION');
+      expect(form.fields['__RequestVerificationToken'], 'DUMMYTOKEN');
+      expect(form.fields['rbSearchByList'], 'refno');
+      expect(form.fields['btnSearch'], 'Search');
+      expect(form.urField, 'ruCodeTextBox');
+      expect(form.urValues['U'], '');
+      expect(form.urValues['R'], 'R');
+      expect(form.fields['ruCodeTextBox'], '');
+    });
+
+    test('real error page: message from div#ua, not hidden validators', () {
+      final message = extractServerMessage(_realErrorHtml);
+      expect(message, 'Invalid CAPTCHA code. Please try again.');
+      expect(classifyPitcError(message!), PitcErrorKind.wrongCaptcha);
     });
 
     test('throws parseFailed when captcha pieces are missing', () {

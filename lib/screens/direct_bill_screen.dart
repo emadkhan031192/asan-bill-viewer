@@ -75,11 +75,25 @@ class _DirectBillScreenState extends ConsumerState<DirectBillScreen> {
       PitcErrorKind.server =>
         strings.fetchFailed,
     };
+    final lines = <String>[base];
     final server = e.serverMessage;
     if (server != null && server.isNotEmpty && !base.contains(server)) {
-      return '$base\n($server)';
+      lines.add('($server)');
     }
-    return base;
+    // Diagnostic detail: which step failed, so a screenshot pinpoints it.
+    final stage = switch (e.stage) {
+      PitcStage.formLoad => strings.stageFormLoad,
+      PitcStage.captchaLoad => strings.stageCaptchaLoad,
+      PitcStage.submit => strings.stageSubmit,
+      PitcStage.parse => strings.stageParse,
+      null => null,
+    };
+    if (stage != null) {
+      lines.add(e.detail == null ? stage : '$stage · ${e.detail}');
+    } else if (e.detail != null) {
+      lines.add(e.detail!);
+    }
+    return lines.join('\n');
   }
 
   Future<void> _loadCode() async {

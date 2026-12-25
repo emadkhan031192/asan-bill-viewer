@@ -34,16 +34,32 @@ enum PitcErrorKind {
   server,
 }
 
+/// Which step of the official-site workflow failed. Shown on screen so
+/// any failure is pinpointable from a screenshot.
+enum PitcStage {
+  formLoad,
+  captchaLoad,
+  submit,
+  parse,
+}
+
 class PitcException implements Exception {
-  PitcException(this.kind, [this.serverMessage]);
+  PitcException(this.kind, [this.serverMessage, this.stage, this.detail]);
 
   final PitcErrorKind kind;
 
   /// Short message printed by the official site, when it gave one.
   final String? serverMessage;
 
+  /// Step that failed (form load / captcha load / submit / parse).
+  final PitcStage? stage;
+
+  /// Technical detail for diagnosis, e.g. "HTTP 411".
+  final String? detail;
+
   @override
-  String toString() => 'PitcException($kind, $serverMessage)';
+  String toString() =>
+      'PitcException($kind, stage=$stage, detail=$detail, $serverMessage)';
 }
 
 /// The official search form, as read from the live page.
@@ -55,7 +71,7 @@ class PitcForm {
     required this.captchaField,
     required this.captchaUrl,
     this.urField,
-    this.urOptions = const [],
+    this.urValues = const {},
   });
 
   final Uri action;
@@ -70,7 +86,11 @@ class PitcForm {
 
   /// The U (urban) / R (rural) selector field, when the form has one.
   final String? urField;
-  final List<String> urOptions;
+
+  /// Letter -> exact option value to POST. On the real PITC form
+  /// (ruCodeTextBox, verified 2026-12-25) U posts as '' (empty) and
+  /// R posts as 'R' — the letter is the option TEXT, not the value.
+  final Map<String, String> urValues;
 }
 
 String _norm(String s) =>
@@ -85,7 +105,7 @@ PitcForm parsePitcForm(String htmlText, Uri pageUrl) {
   final doc = html_parser.parse(htmlText);
   final forms = doc.querySelectorAll('form');
   if (forms.isEmpty) {
-    throw PitcException(PitcErrorKind.parseFailed);
+    throw PitcException(PitcErrorKind.parseFailed, null, PitcStage.parse);
   }
 
   dom.Element? chosen;
@@ -107,7 +127,7 @@ PitcForm parsePitcForm(String htmlText, Uri pageUrl) {
   final fields = <String, String>{};
   final textInputs = <dom.Element>[];
   String? urField;
-  var urOptions = <String>[];
+  var urValues = <String, String>{};
   String? submitName;
   var submitValue = '';
   final radioDefaults = <String, String>{};
@@ -127,10 +147,22 @@ PitcForm parsePitcForm(String htmlText, Uri pageUrl) {
         }
       }
       fields[name] = selected;
-      final upper = values.map((v) => v.trim().toUpperCase()).toSet();
-      if (upper.contains('U') && upper.contains('R')) {
+      // U/R selector: match on option TEXT or value. Real PITC form:
+      // <option value="">U</option><option value="R">R</option>, so a
+      // value-only check misses U entirely and R never gets posted.
+      final byLetter = <String, String>{};
+      for (final o in options) {
+        final text = _clean(o.text).toUpperCase();
+        final value = o.attributes['value'] ?? _clean(o.text);
+        if (text == 'U' || text == 'R') byLetter[text] = value;
+        final vUpper = value.trim().toUpperCase();
+        if (vUpper == 'U' || vUpper == 'R') {
+          byLetter.putIfAbsent(vUpper, () => value);
+        }
+      }
+      if (byLetter.containsKey('U') && byLetter.containsKey('R')) {
         urField = name;
-        urOptions = values;
+        urValues = byLetter;
       }
       continue;
     }
@@ -215,7 +247,7 @@ PitcForm parsePitcForm(String htmlText, Uri pageUrl) {
     }
   }
   if (referenceInput == null || captchaInput == null || captchaSrc == null) {
-    throw PitcException(PitcErrorKind.parseFailed);
+    throw PitcException(PitcErrorKind.parseFailed, null, PitcStage.parse);
   }
 
   final actionAttr = form.attributes['action'] ?? '';
@@ -228,7 +260,7 @@ PitcForm parsePitcForm(String htmlText, Uri pageUrl) {
     captchaField: captchaInput.attributes['name']!,
     captchaUrl: pageUrl.resolve(captchaSrc),
     urField: urField,
-    urOptions: urOptions,
+    urValues: urValues,
   );
 }
 
@@ -254,12 +286,31 @@ PitcErrorKind classifyPitcError(String text) {
 }
 
 /// Pull the short human message out of an error page, when present.
+///
+/// On the real PITC form (verified 2026-12-25) a rejected search
+/// returns the same form with the message in
+/// `<div id="ua" class="mb-3 color-red">Invalid CAPTCHA code…</div>`.
+/// The hidden ASP.NET validator spans ("Given Ref/App No is invalid",
+/// "CAPTCHA is required", display:none) are always in the page and
+/// must NOT be mistaken for the server's answer.
 String? extractServerMessage(String htmlText) {
   final doc = html_parser.parse(htmlText);
+  for (final el in doc.querySelectorAll('#ua, .color-red, .alert')) {
+    final style = (el.attributes['style'] ?? '').toLowerCase();
+    if (style.contains('display:none') || style.contains('display: none')) {
+      continue;
+    }
+    final msg = _clean(el.text);
+    if (msg.length >= 8 && msg.length <= 200) return msg;
+  }
   final text = doc.body?.text ?? '';
   for (final rawLine in text.split(RegExp(r'[\n\r]+'))) {
     final line = _clean(rawLine);
     final lower = line.toLowerCase();
+    if (line == 'Given Ref/App No is invalid' ||
+        line == 'CAPTCHA is required') {
+      continue; // hidden validator text, always present on the form
+    }
     if (line.length >= 8 &&
         line.length <= 160 &&
         (lower.contains('invalid') ||
@@ -421,13 +472,14 @@ class PitcBillSession {
     Uri url, {
     Map<String, String>? formBody,
     Uri? referer,
+    PitcStage stage = PitcStage.formLoad,
   }) async {
     var current = url;
     var currentMethod = method;
     Map<String, String>? currentBody = formBody;
     for (var hop = 0; hop < 6; hop++) {
       if (!_hostAllowed(current)) {
-        throw PitcException(PitcErrorKind.parseFailed);
+        throw PitcException(PitcErrorKind.parseFailed, null, PitcStage.parse);
       }
       final HttpClientRequest request;
       try {
@@ -436,9 +488,9 @@ class PitcBillSession {
                 : _client.getUrl(current))
             .timeout(const Duration(seconds: 30));
       } on TimeoutException {
-        throw PitcException(PitcErrorKind.network);
+        throw PitcException(PitcErrorKind.network, null, stage);
       } on SocketException {
-        throw PitcException(PitcErrorKind.network);
+        throw PitcException(PitcErrorKind.network, null, stage);
       }
       request.followRedirects = false;
       request.headers.set(HttpHeaders.userAgentHeader, _userAgent);
@@ -454,17 +506,24 @@ class PitcBillSession {
       }
       if (currentBody != null) {
         final encoded = Uri(queryParameters: currentBody).query;
+        final bodyBytes = utf8.encode(encoded);
         request.headers.contentType =
             ContentType('application', 'x-www-form-urlencoded');
-        request.write(encoded);
+        // Browsers always send Content-Length. Without it Dart uses
+        // chunked transfer encoding, which ASP.NET/IIS form posts can
+        // reject (e.g. HTTP 411) — send it exactly like a browser.
+        request.contentLength = bodyBytes.length;
+        request.headers.set('Origin',
+            '${current.scheme}://${current.host}');
+        request.add(bodyBytes);
       }
       final HttpClientResponse response;
       try {
         response = await request.close().timeout(const Duration(seconds: 30));
       } on TimeoutException {
-        throw PitcException(PitcErrorKind.network);
+        throw PitcException(PitcErrorKind.network, null, stage);
       } on SocketException {
-        throw PitcException(PitcErrorKind.network);
+        throw PitcException(PitcErrorKind.network, null, stage);
       }
       for (final cookie in response.cookies) {
         if (cookie.value.isEmpty) {
@@ -489,7 +548,8 @@ class PitcBillSession {
       }
       return (status, bytes, current);
     }
-    throw PitcException(PitcErrorKind.server);
+    throw PitcException(
+        PitcErrorKind.server, null, stage, 'too many redirects');
   }
 
   String _decode(Uint8List bytes) =>
@@ -498,20 +558,41 @@ class PitcBillSession {
   /// Load the official form + CAPTCHA image. Returns the image bytes.
   Future<Uint8List> start() async {
     final pageUrl = Uri.parse(provider.url);
-    final (status, bytes, finalUrl) = await _request('GET', pageUrl);
-    if (status != 200) throw PitcException(PitcErrorKind.server);
+    final (status, bytes, finalUrl) =
+        await _request('GET', pageUrl, stage: PitcStage.formLoad);
+    if (status != 200) {
+      throw PitcException(
+          PitcErrorKind.server, null, PitcStage.formLoad, 'HTTP $status');
+    }
     _pageUrl = finalUrl;
     _form = parsePitcForm(_decode(bytes), finalUrl);
     return _fetchCaptcha(_form!.captchaUrl);
   }
 
   Future<Uint8List> _fetchCaptcha(Uri url) async {
-    final (status, bytes, _) =
-        await _request('GET', url, referer: _pageUrl);
-    if (status != 200 || bytes.isEmpty) {
-      throw PitcException(PitcErrorKind.server);
+    // The captcha handler occasionally stalls (observed a 30s timeout
+    // on 2026-12-25 while the form loaded in ~1s). One retry with a
+    // fresh cache-buster, same session, before giving up.
+    for (var attempt = 0; attempt < 2; attempt++) {
+      final target = attempt == 0
+          ? url
+          : url.replace(queryParameters: {
+              ...url.queryParameters,
+              't': DateTime.now().millisecondsSinceEpoch.toString(),
+            });
+      try {
+        final (status, bytes, _) = await _request('GET', target,
+            referer: _pageUrl, stage: PitcStage.captchaLoad);
+        if (status == 200 && bytes.isNotEmpty) return bytes;
+        if (attempt == 1) {
+          throw PitcException(PitcErrorKind.server, null,
+              PitcStage.captchaLoad, 'HTTP $status');
+        }
+      } on PitcException {
+        if (attempt == 1) rethrow;
+      }
     }
-    return bytes;
+    throw PitcException(PitcErrorKind.server, null, PitcStage.captchaLoad);
   }
 
   /// A fresh CAPTCHA image in the same session (code changed/expired).
@@ -534,26 +615,32 @@ class PitcBillSession {
     String ur = 'U',
   }) async {
     final form = _form;
-    if (form == null) throw PitcException(PitcErrorKind.parseFailed);
+    if (form == null) {
+      throw PitcException(
+          PitcErrorKind.parseFailed, null, PitcStage.submit, 'no form');
+    }
     final fields = Map<String, String>.from(form.fields);
-    fields[form.referenceField] = reference;
+    // Digits only — the official validator is ^\d{10,14}$.
+    fields[form.referenceField] =
+        reference.replaceAll(RegExp(r'[^0-9]'), '');
     fields[form.captchaField] = code.trim();
     final urField = form.urField;
     if (urField != null) {
-      // Match the exact option value the page offered (U/R casing).
-      final match = form.urOptions.firstWhere(
-        (o) => o.trim().toUpperCase() == ur.toUpperCase(),
-        orElse: () => ur,
-      );
-      fields[urField] = match;
+      // Exact option value for the letter: real PITC posts U as ''
+      // and R as 'R' (verified 2026-12-25).
+      fields[urField] = form.urValues[ur.toUpperCase()] ?? ur;
     }
     final (status, bytes, finalUrl) = await _request(
       'POST',
       form.action,
       formBody: fields,
       referer: _pageUrl,
+      stage: PitcStage.submit,
     );
-    if (status != 200) throw PitcException(PitcErrorKind.server);
+    if (status != 200) {
+      throw PitcException(
+          PitcErrorKind.server, null, PitcStage.submit, 'HTTP $status');
+    }
     final htmlText = _decode(bytes);
 
     final bill = parseFetchedBill(htmlText,
@@ -577,7 +664,7 @@ class PitcBillSession {
     } catch (_) {
       // Keep the old form; refreshCaptcha() will still work.
     }
-    throw PitcException(kind, message);
+    throw PitcException(kind, message, PitcStage.submit);
   }
 
   void dispose() => _client.close(force: true);
