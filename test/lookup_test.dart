@@ -13,7 +13,14 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  Finder viewBillButton() => find.widgetWithText(FilledButton, 'View bill');
+  // DISCOs say "Fetch bill" (direct fetch); other providers "View bill".
+  Finder viewBillButton() => find.byWidgetPredicate(
+        (w) =>
+            w is FilledButton &&
+            w.child is Text &&
+            ((w.child as Text).data == 'View bill' ||
+                (w.child as Text).data == 'Fetch bill'),
+      );
 
   testWidgets('LESCO: button disabled until 14 digits entered',
       (tester) async {
