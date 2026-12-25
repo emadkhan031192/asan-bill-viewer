@@ -12,7 +12,7 @@ import '../models/fetched_bill.dart';
 /// Direct bill fetch for PITC DISCOs (LESCO…TESCO, HAZECO).
 ///
 /// Flow, exactly like a person in a browser:
-///   1. GET the official form page (bill.pitc.com.pk/<company>bill),
+///   1. GET the official form page (bill.pitc.com.pk/company-bill),
 ///      keeping the session cookies.
 ///   2. GET the CAPTCHA image from the same session and show it in-app.
 ///      The USER reads and types the code — it is never solved or

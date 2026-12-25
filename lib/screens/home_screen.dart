@@ -8,7 +8,6 @@ import '../state/app_state.dart';
 import '../widgets/provider_tile.dart';
 import '../widgets/slip_card.dart';
 import 'direct_bill_screen.dart';
-import 'direct_bill_screen.dart';
 import 'lookup_screen.dart';
 import 'scan_screen.dart';
 import 'viewer_screen.dart';

@@ -45,7 +45,7 @@ class BillPdfService {
           crossAxisAlignment: pw.CrossAxisAlignment.start,
           children: [
             pw.Text('${provider.code} — Electricity Bill',
-                style: pw.TextStyle(
+                style: const pw.TextStyle(
                     fontSize: 20, fontWeight: pw.FontWeight.bold)),
             pw.SizedBox(height: 4),
             pw.Text(provider.nameEn, style: const pw.TextStyle(fontSize: 11)),
@@ -62,7 +62,7 @@ class BillPdfService {
                     pw.Padding(
                       padding: const pw.EdgeInsets.all(6),
                       child: pw.Text(label,
-                          style: pw.TextStyle(
+                          style: const pw.TextStyle(
                               fontSize: 11, fontWeight: pw.FontWeight.bold)),
                     ),
                     pw.Padding(
